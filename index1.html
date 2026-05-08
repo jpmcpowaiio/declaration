@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>JPMC | Secure Onboarding Portal</title>
+    <style>
+        :root {
+            --jpm-gold: #AD936E;
+            --jpm-gold-dim: #8a7455;
+            --dark-bg: #050505;
+            --surface: #111111;
+            --text: #e0e0e0;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+
+        body {
+            margin: 0;
+            background-color: var(--dark-bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Compact Portal Container */
+        .portal-card {
+            width: 380px;
+            background: var(--surface);
+            border: 1px solid rgba(173, 147, 110, 0.3);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(173, 147, 110, 0.2);
+            padding-bottom: 15px;
+        }
+
+        .logo {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .logo span { color: var(--jpm-gold); }
+
+        .sub-title {
+            font-size: 9px;
+            color: var(--jpm-gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Declaration Content */
+        .content {
+            font-size: 11.5px;
+            line-height: 1.6;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .emp-name {
+            color: #fff;
+            font-weight: 700;
+            border-bottom: 1px solid var(--jpm-gold);
+        }
+
+        .date-box {
+            background: rgba(173, 147, 110, 0.08);
+            border: 1px dashed var(--jpm-gold);
+            border-radius: 6px;
+            padding: 10px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 11px;
+            color: #fff;
+        }
+
+        /* Checkbox Styling */
+        .agreement-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 10px;
+            cursor: pointer;
+            margin-bottom: 25px;
+        }
+
+        .agreement-label input {
+            accent-color: var(--jpm-gold);
+            width: 14px;
+            height: 14px;
+            margin-top: 2px;
+        }
+
+        /* Submit Button & Buffer */
+        .btn-submit {
+            width: 100%;
+            background: var(--jpm-gold);
+            color: #000;
+            border: none;
+            padding: 12px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-submit:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .btn-submit:not(:disabled):hover {
+            background: #fff;
+            box-shadow: 0 0 15px rgba(173, 147, 110, 0.4);
+        }
+
+        /* Loader Animation */
+        .loader {
+            width: 14px;
+            height: 14px;
+            border: 2px solid #000;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: none;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Success State */
+        #success-ui {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .check-icon {
+            font-size: 40px;
+            color: var(--jpm-gold);
+            margin-bottom: 15px;
+        }
+
+        .success-msg {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="portal-card" id="main-card">
+        <div id="portal-content">
+            <div class="header">
+                <div class="logo">J.P. MORGAN <span>CHASE</span></div>
+                <div class="sub-title">Secure Declaration Portal</div>
+            </div>
+
+            <div class="content">
+                I, <span class="emp-name">Sanvi Kushwaha</span>, agree to the final closure of my administrative files and confirm my joining for the next cycle.
+                
+                <div class="date-box">
+                    <strong>OFFICIAL JOINING DATE:</strong><br>
+                    MAY 10/11, 2026
+                </div>
+            </div>
+
+            <label class="agreement-label">
+                <input type="checkbox" id="agree-check">
+                <span>I confirm that the details provided are accurate and I agree to abide by the corporate code of conduct.</span>
+            </label>
+
+            <button class="btn-submit" id="submit-btn" disabled onclick="handleSubmission()">
+                <span class="loader" id="btn-loader"></span>
+                <span id="btn-text">Finalize Records</span>
+            </button>
+        </div>
+
+        <div id="success-ui">
+            <div class="check-icon">✓</div>
+            <div class="success-msg">Submission Successful</div>
+            <div style="font-size: 10px; color: #666;">
+                Ref ID: JPMC-771-KUSHWAHA-2026<br>
+                Records have been synchronized.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const checkbox = document.getElementById('agree-check');
+        const submitBtn = document.getElementById('submit-btn');
+        const loader = document.getElementById('btn-loader');
+        const btnText = document.getElementById('btn-text');
+        const portalContent = document.getElementById('portal-content');
+        const successUi = document.getElementById('success-ui');
+
+        // Enable button only when checked
+        checkbox.addEventListener('change', function() {
+            submitBtn.disabled = !this.checked;
+        });
+
+        function handleSubmission() {
+            // Start Buffering
+            loader.style.display = 'inline-block';
+            btnText.innerText = 'Synchronizing...';
+            submitBtn.disabled = true;
+
+            // Simulate server delay (2 seconds)
+            setTimeout(() => {
+                portalContent.style.opacity = '0';
+                setTimeout(() => {
+                    portalContent.style.display = 'none';
+                    successUi.style.display = 'block';
+                    successUi.style.opacity = '1';
+                }, 300);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
